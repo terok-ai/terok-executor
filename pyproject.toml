@@ -34,8 +34,8 @@ dynamic = ["version"]
 # Dependency pins follow the policy in AGENTS.md ("Dependency Pinning &
 # pyproject.toml Hygiene").  Keep the dependency list comment-free.
 dependencies = [
-    "terok-sandbox @ https://github.com/terok-ai/terok-sandbox/releases/download/v0.7.2a1/terok_sandbox-0.7.2a1-py3-none-any.whl",
-    "terok-util>=0.5.0,<0.6.0",
+    "terok-sandbox @ git+https://github.com/electric-sheeple/terok-sandbox.git@feat/api-methods",
+    "terok-util @ git+https://github.com/electric-sheeple/terok-util.git@feat/api-methods",
     "ruamel.yaml==0.19.1",
     "Jinja2~=3.1",
     "tomli-w~=1.2",
