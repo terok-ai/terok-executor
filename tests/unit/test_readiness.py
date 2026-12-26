@@ -466,3 +466,15 @@ class TestSourcesAndSink:
     def test_manifest_path_matches_contract(self, generator: ModuleType) -> None:
         """The generator writes to the agreed container manifest location."""
         assert generator.MANIFEST_PATH == CONTAINER_AGENTS_MANIFEST_PATH
+
+
+def test_agent_with_its_own_login_is_usable_without_a_provider(generator: ModuleType) -> None:
+    """Such a login has no provider token, so only the named agent becomes usable."""
+    env = {generator.OWN_LOGIN_ENV: "codex"}
+    manifest = generator.build_manifest(set(AGENT_PROTOCOLS), AGENT_FACTS, {}, env)
+    assert {a["name"]: a["usable"] for a in manifest["agents"]} == {
+        "claude": False,
+        "codex": True,
+        "vibe": False,
+    }
+    assert manifest["pairs"] == []
