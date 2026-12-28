@@ -76,6 +76,9 @@ _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 """Matches the SGR escapes embedded in a baked banner label, so a dimmed line
 can be flattened to plain text before being wrapped in a single dim span."""
 
+OWN_LOGIN_ENV = "TEROK_OWN_LOGIN_AGENTS"
+"""Comma-separated agents that use their own in-container login, not a provider handle."""
+
 MANIFEST_PATH = Path("/home/dev/.terok/agents.json")
 """Where the readiness manifest is written for agents and the operator to read."""
 
@@ -162,6 +165,7 @@ def build_manifest(
     """
     authenticated = _authenticated_providers(env)
     served = _served_protocols(env)
+    own_login = set(env.get(OWN_LOGIN_ENV, "").split(","))
 
     pairs: list[dict[str, object]] = []
     agents: list[dict[str, object]] = []
@@ -179,7 +183,10 @@ def build_manifest(
                     {"agent": name, "provider": prov, "protocol": protocol, "ready": ready}
                 )
 
-        usable, reason = _assess(protocol, authenticated, served)
+        if name in own_login:
+            usable, reason = True, ""
+        else:
+            usable, reason = _assess(protocol, authenticated, served)
         agents.append({"name": name, "label": label, "usable": usable, "reason": reason})
 
     candidates_by_protocol = {

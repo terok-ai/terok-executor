@@ -365,6 +365,9 @@ class AgentRoster:
         """
         deny = self.deny_to_vault_hosts(exposed_credential_providers=exposed_credential_providers)
         provider_allow = {host for p in self._providers.values() for host in p.egress_allow}
+        for name in self._exposed_provider_names(exposed_credential_providers):
+            if provider := self._providers.get(name):
+                provider_allow.update(provider.egress_allow_exposed)
         return EgressProjection(
             deny_to_vault=tuple(sorted(deny)),
             provider_allow=tuple(sorted(provider_allow)),
