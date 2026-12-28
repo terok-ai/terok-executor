@@ -121,6 +121,22 @@ def test_postponing_storage_change_keeps_old_image() -> None:
         builder.build_base.assert_called_once()
 
 
+def test_first_run_storage_change_requires_an_explicit_answer() -> None:
+    """End of input postpones an interactive build; a later yes permits it."""
+    with (
+        mock.patch("terok_executor.container.build.ImageBuilder") as cls,
+        mock.patch("sys.stdin.isatty", return_value=True),
+        mock.patch("builtins.input", side_effect=[EOFError, "yes"]),
+    ):
+        builder = cls.return_value
+        builder.storage_transition_warning.return_value = "Fresh storage"
+        with pytest.raises(SystemExit, match="postponed"):
+            _build_images_with_banner("fedora:44", "rpm")
+        builder.build_base.assert_not_called()
+        _build_images_with_banner("fedora:44", "rpm")
+        builder.build_base.assert_called_once()
+
+
 def test_handle_build_routes_through_image_builder() -> None:
     """``_handle_build`` calls ``ImageBuilder(base, family).build_base()``."""
     images = ImageSet(l0="l0:tag", l1="l1:tag")
